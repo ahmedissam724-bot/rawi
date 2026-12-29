@@ -6,11 +6,14 @@ const CONS={'ء':'ʔ','أ':'ʔ','إ':'ʔ','ؤ':'ʔ','ئ':'ʔ','ب':'b','ت':'t',
 const SUN=new Set('تثدذرزسشصضطظلن'),EMPH=new Set(['sˤ','dˤ','tˤ','ðˤ','q','lˤ']),BACK=new Set(['x','ɣ','r']);
 const VOW=new Set(['a','i','u','aː','iː','uː','ɑ','ɑː']),LONG=new Set(['aː','iː','uː','ɑː']);
 const LEX={'هذا':'haːðaː','هذه':'haːðihi','هذان':'haːðaːni','هذين':'haːðajni','هؤلاء':'haːʔulaːʔi','ذلك':'ðaːlika','ذلكم':'ðaːlikum','تلك':'tilka','لكن':'laːkin','لكنه':'laːkinnahu','لكنها':'laːkinnahaː','لكنني':'laːkinnaniː','لكني':'laːkinniː','أولئك':'ʔulaːʔika','هكذا':'haːkaðaː','الله':'ʔallˤaːh','والله':'wallˤaːhi','بالله':'billaːhi','لله':'lillaːhi','الرحمن':'ʔarraħmaːn','إله':'ʔilaːh','طه':'tˤaːhaː','داود':'daːwuːd','عمرو':'ʕamr','مئة':'miʔa','مائة':'miʔa'};
+// لفظ الجلالة ونحوه: حركة الآخر كما كتبها المستخدم، وساكن عند الوقف
+const JALALA={'الله':'','والله':'i','بالله':'i','فالله':'u','تالله':'i','لله':'i','ولله':'i','الرحمن':'','إله':''};
+LEX['فالله']='fallˤaːhu';LEX['تالله']='tallaːhi';LEX['ولله']='walillaːhi';
 const strip=s=>[...s].filter(c=>!MARKS.has(c)).join(''),pick=(m,o)=>[...m].find(x=>o[x]);
 function letters(w){const o=[];for(const ch of w)if(MARKS.has(ch)&&o.length)o[o.length-1][1].add(ch);else if((ch>='ء'&&ch<='ي')||ch==='ٱ')o.push([ch,new Set]);return o}
 function wordPhones(word,first,last_){
  const bare=strip(word);
- if(LEX[bare]){let q=LEX[bare].match(/dʒ|sˤ|dˤ|tˤ|ðˤ|lˤ|[a-zʔʕħθðʃɣχ]ː?/g);const al=bare.startsWith('ال');if(al&&!first)q=q.slice(2);const opt=!last_&&'aiu'.includes(LEX[bare].slice(-1))&&q.length>1;return[q.map((s,i)=>[s,opt&&i===q.length-1]),al]}
+ if(LEX[bare]){let q=LEX[bare].match(/dʒ|sˤ|dˤ|tˤ|ðˤ|lˤ|[a-zʔʕħθðʃɣχ]ː?/g);const al=bare.startsWith('ال');if(al&&!first)q=q.slice(2);if(bare in JALALA){const e=letters(word).at(-1)[1],s=pick(e,SHORT),t=pick(e,TAN),d=JALALA[bare];if(d)q=q.slice(0,-1);if(last_)return[q.map(x=>[x,false]),al];const h=t?TAN[t]:s?SHORT[s]:d;if(h)q=[...q,h];if(t)q=[...q,'n'];return[q.map((x,i)=>[x,i===q.length-1&&!!h]),al]}const opt=!last_&&'aiu'.includes(LEX[bare].slice(-1))&&q.length>1;return[q.map((s,i)=>[s,opt&&i===q.length-1]),al]}
  const L=letters(word),out=[];if(!L.length)return[[],false];let wasl=false,i=0,artl=false;const pro=[],P=(p,o=false)=>out.push([p,o]);
  if(L.length>2&&'وفبك'.includes(L[0][0])&&L[1][0]==='ا'&&L[2][0]==='ل'){pro.push(L[0]);i=1}
  if(i===0&&L.length>2&&L[0][0]==='ل'&&L[1][0]==='ل'&&!L[0][1].has(SU)){P('l');P('i');i=1;artl=true}
@@ -63,13 +66,18 @@ TN=['','','عِشْرُونْ','ثَلَاثُونْ','أَرْبَعُونْ','
 const SC=[[1e9,'مِلْيَارْ','مِلْيَارَانْ','مِلْيَارَاتْ'],[1e6,'مِلْيُونْ','مِلْيُونَانْ','مَلَايِينْ'],[1000,'أَلْفْ','أَلْفَانْ','آلَافْ']],AND=' وَ';
 const u1000=n=>{const p=[],h=Math.floor(n/100),r=n%100;if(h)p.push(HU[h]);if(r)p.push(r<10?ON[r]:r<20?TE[r-10]:r%10?ON[r%10]+AND+TN[Math.floor(r/10)]:TN[r/10]);return p.join(AND)};
 function num(n){if(!n)return ON[0];if(n>=1e12)return[...String(n)].map(d=>ON[+d]).join(' ');const p=[];for(const[v,a,b,c]of SC){const k=Math.floor(n/v);n%=v;if(k)p.push(k===1?a:k===2?b:u1000(k)+' '+(k<=10?c:a))}if(n)p.push(u1000(n));return p.join(AND)}
-const numbers=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d{1,3}(?:[,٬]\d{3})+|\d+)(?:[.٫](\d+))?(\s*[%٪])?/g,(_,w,f,p)=>' '+num(+w.replace(/[,٬]/g,''))+(f?' فَاصِلَةْ '+num(+f):'')+(p?' فِي الْمِئَةْ':'')+' ').replace(/[ \t]+/g,' ').trim();
+const each=s=>[...s].map(d=>ON[+d]).join(' '),whole=s=>(s.length>1&&s[0]==='0')||s.length>12?each(s):num(+s),frac=s=>s[0]==='0'||s.length>3?each(s):num(+s);
+const numbers=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(^|\s)[-−](?=\d)/g,'$1نَاقِصْ ').replace(/(\d{1,3}(?:[,٬]\d{3})+|\d+)(?:[.٫](\d+))?(\s*[%٪])?/g,(_,w,f,p)=>' '+whole(w.replace(/[,٬]/g,''))+(f?' فَاصِلَةْ '+frac(f):'')+(p?' فِي الْمِئَةْ':'')+' ').replace(/[ \t]+/g,' ').trim();
 // نص طويل: جملة جملة
-function split(t){const o=[];for(let s of numbers(t).split(/(?<=[.!?؟…])\s+|\n+/)){s=s.trim();if(!s)continue;if(!/[.!?؟…،,:؛]$/.test(s))s+='.';if(s.length<420)o.push(s);else{let b='';for(const q of s.split(/(?<=[،,;؛:])\s+/)){if((b+q).length>400&&b){o.push(b);b=''}b+=(b?' ':'')+q}if(b)o.push(b)}}return o}
+// الجملة الطويلة تُقسم عند الفواصل، ثم بين الكلمات: أقل ذاكرة، ولا يتجاوز النص حد المحرك
+const FOREIGN={'پ':'ب','ڤ':'ف','ڨ':'ق','گ':'ك','چ':'ج','ژ':'ج','ک':'ك','ی':'ي'},MAXL=200,blen=s=>strip(s).length;
+function pack(parts,max){const o=[];let b='';for(const q of parts){if(b&&blen(b)+blen(q)+1>max){o.push(b);b=''}b+=(b?' ':'')+q}if(b)o.push(b);return o}
+function words(s){if(blen(s)<=MAXL)return[s];const o=[],w=s.split(/\s+/).flatMap(x=>blen(x)<=MAXL?[x]:x.match(/[\s\S]{1,80}/g));let b=[];for(const x of w){const n=blen(b.join(' '));if(b.length&&(n+blen(x)+1>MAXL||(n>MAXL*.6&&x[0]==='و'&&x.length>3))){o.push(b.join(' ')+'،');b=[]}b.push(x)}if(b.length)o.push(b.join(' '));return o}
+function split(t){const o=[];for(let s of numbers(t.replace(/[پڤڨگچژکی]/g,c=>FOREIGN[c])).replace(/([.!?؟…])\s+/g,'$1\n').split(/\n+/)){s=s.trim();if(!s)continue;if(!/[.!?؟…،,:؛]$/.test(s))s+='.';if(blen(s)<=MAXL)o.push(s);else o.push(...pack(s.replace(/([،,;؛:])\s+/g,'$1\n').split('\n'),MAXL).flatMap(words))}return o}
 async function speak(ort,session,meta,text,{voice=1,speed=1,pitch=0,range=1,gap=.28,onpart}={}){
- const R=meta.sample_rate,W=[],i64=a=>new ort.Tensor('int64',BigInt64Array.from(a.map(BigInt)),[1,a.length]),f=v=>new ort.Tensor('float32',Float32Array.of(v),[1]);const S=split(text);
+ const R=meta.sample_rate,W=[],G=[],i64=a=>new ort.Tensor('int64',BigInt64Array.from(a.map(BigInt)),[1,a.length]),f=v=>new ort.Tensor('float32',Float32Array.of(v),[1]);const S=split(text);
  for(let i=0;i<S.length;i++){const p=phonemize(S[i],meta.symbols);if(p.ids.length<4)continue;if(p.ids.length>meta.max_tokens-12)throw Error('long');
-  const r=await session.run({tokens:i64(p.ids),stress:i64(p.stress),voice:new ort.Tensor('int64',BigInt64Array.of(BigInt(voice)),[1]),speed:f(speed),pitch_shift:f(pitch*.058),pitch_range:f(range)});W.push(Float32Array.from(r.audio.data));onpart&&onpart((i+1)/S.length)}
- const g=Math.round(gap*R),n=W.reduce((a,b)=>a+b.length+g,0)-(W.length?g:0),o=new Float32Array(Math.max(0,n));let k=0,mx=0;for(const w of W){o.set(w,k);k+=w.length+g}for(const v of o)mx=Math.max(mx,Math.abs(v));if(mx)for(let i=0;i<o.length;i++)o[i]*=.9/mx;return o}
+  const r=await session.run({tokens:i64(p.ids),stress:i64(p.stress),voice:new ort.Tensor('int64',BigInt64Array.of(BigInt(voice)),[1]),speed:f(speed),pitch_shift:f(pitch*.058),pitch_range:f(range)});W.push(Float32Array.from(r.audio.data));G.push(Math.round((/[.!?؟…]$/.test(S[i])?gap:gap*.45)*R));if(onpart)await onpart((i+1)/S.length)}
+ const n=W.reduce((a,b,i)=>a+b.length+(i<W.length-1?G[i]:0),0),o=new Float32Array(Math.max(0,n));let k=0,mx=0;W.forEach((w,i)=>{o.set(w,k);k+=w.length+G[i]});for(const v of o)mx=Math.max(mx,Math.abs(v));if(mx)for(let i=0;i<o.length;i++)o[i]*=.9/mx;return o}
 function wav(a,R){const b=new DataView(new ArrayBuffer(44+a.length*2)),s=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');b.setUint32(4,36+a.length*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,a.length*2,true);a.forEach((v,i)=>b.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true));return b.buffer}
 const api={phonemize,numbers,split,speak,wav};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Qira=api})(globalThis);

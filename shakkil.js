@@ -21,6 +21,10 @@ async function part(ort,s,text){
  for(let i=0;i<n;i++){if(own[i])continue;
   if(d[i]===''&&cs[i+1]==='ا'&&isL(cs[i])&&cs[i]!=='ا'&&isL(cs[i-1]||' ')===false)d[i]='َ';
   if(cs[i]==='ل'&&d[i]==='ْ'&&cs[i-1]==='ا'&&(d[i+1]||'').includes('ّ'))d[i]=''}
+ // لفظ الجلالة: لام أولى بلا حركة، وثانية مشددة مفتوحة، وحركة الهاء كما هي
+ for(let i=0;i+3<n;i++)if(cs[i]==='ا'&&cs[i+1]==='ل'&&cs[i+2]==='ل'&&cs[i+3]==='ه'&&(!isL(cs[i+4]||' ')||(cs[i+4]==='م'&&!isL(cs[i+5]||' ')))&&(!isL(cs[i-1]||' ')||('وفبتك'.includes(cs[i-1])&&!isL(cs[i-2]||' ')))){if(!own[i])d[i]='';if(!own[i+1])d[i+1]='';if(!own[i+2])d[i+2]='َّ'}
  return cs.map((c,i)=>c+d[i]).join('')}
-async function shakkil(ort,s,text){const p=text.normalize('NFC').split(/((?<=[.!?؟…])\s+|\n+)/);for(let i=0;i<p.length;i+=2)if(p[i])p[i]=await part(ort,s,p[i]);return p.join('')}
+const cut=s=>{const o=[];while(s.length>420){let k=s.slice(0,420).search(/[،,؛:]\s[^،,؛:]*$/)+1;if(k<120)k=s.lastIndexOf(' ',420);if(k<1)k=420;o.push(s.slice(0,k));s=s.slice(k)}o.push(s);return o};
+async function shakkil(ort,s,text,onpart){const p=text.normalize('NFC').replace(/([.!?؟…])(?=\s)/g,'$1\u0001').replace(/\n+/g,'\u0001$&\u0001').split('\u0001').flatMap(cut);
+ for(let i=0;i<p.length;i++){const[,a,b,c]=p[i].match(/^(\s*)([\s\S]*?)(\s*)$/);if(b){p[i]=a+await part(ort,s,b)+c;if(onpart)await onpart((i+1)/p.length)}}return p.join('')}
 if(typeof module!=='undefined'&&module.exports)module.exports=shakkil;else root.Shakkil=shakkil})(globalThis);
