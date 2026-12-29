@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>راوي</title>
+<meta name="description" content="أداة عربية مجانية تحول النص إلى صوت داخل المتصفح، بتشكيل تلقائي وثمانية أصوات. طوّرها أحمد، قناة أحمد للتطوير."><meta property="og:title" content="راوي: اكتب، واسمع نصك"><meta property="og:description" content="أداة عربية مجانية تحول النص إلى صوت داخل المتصفح، بتشكيل تلقائي وثمانية أصوات. طوّرها أحمد، قناة أحمد للتطوير."><meta property="og:url" content="https://ahmedissam724-bot.github.io/rawi/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#fff,#22272b);--ink:light-dark(#111,#f2f4f5);--soft:light-dark(#475058,#aab4bc);--red:#e8251a;--rt:light-dark(#b81409,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
+header{background:#0b0c0d;color:#fff;padding:20px 16px 16px}header>div,main{max-width:1000px;margin:auto}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.1;margin:0;font-weight:700}header p{margin:6px 0 14px;color:#c9d0d5}
+canvas{display:block;width:100%;height:170px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#st{flex:1 1 180px;color:#c9d0d5;min-height:1.6em}
+main{padding:20px 16px 40px;display:grid;gap:22px}
+label,h2{font-weight:600;font-size:18px;margin:0 0 8px;display:block}
+textarea{width:100%;min-height:190px;padding:14px;font:19px/2 'IBM Plex Sans Arabic',Tahoma,sans-serif;border:0;border-radius:6px;background:var(--card);color:var(--ink);resize:vertical}
+button{font:600 16px/1.2 'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);color:#fff;font-size:18px}button:disabled{opacity:.5;cursor:default}
+header button:not(.go){background:#2a3035;color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#v{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#v button{text-align:start;min-height:64px;display:grid;gap:2px}#v small{font-weight:400;font-size:14px;color:var(--soft)}
+#v [aria-pressed=true]{background:var(--red);color:#fff}#v [aria-pressed=true] small{color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.note{color:var(--soft);margin:8px 0 0;font-size:15px}#warn{color:var(--rt);font-weight:600}
+footer{border-top:1px solid var(--soft);padding-top:14px;font-size:14px;color:var(--soft)}footer a{color:inherit}
+</style></head><body>
+<header><div><h1>راوي</h1><p>اكتب بالفصحى، واسمع نصك بصوت عربي. بلا اشتراك، ونصك يُقرأ داخل جهازك.</p>
+<canvas id="w" role="img" aria-label="موجة الصوت"></canvas>
+<div class="bar"><button class="go" id="go" disabled>اسمع النص</button><button id="pl" hidden>إيقاف</button><button id="dl" hidden>حفظ الصوت</button><span id="st" role="status">نحضّر المحرك...</span></div></div></header>
+<main>
+<section><label for="t">النص</label><textarea id="t" maxlength="3000" spellcheck="false">اِبْنُكَ يَكْذِبُ عَلَيْكْ؟ لِأَنَّكَ سَأَلْتَهُ هَذَا السُّؤَالْ. قُلْ مَا تَرَاهُ، وَاشْكُرْهُ عَلَى الصِّدْقِ، ثُمَّ أَصْلِحَا الْخَطَأَ مَعًا.</textarea>
+<div class="bar"><button id="ts" disabled>شكّل النص</button><button id="un" hidden>ارجع للنص السابق</button></div>
+<p class="note">اكتب بلا تشكيل، والأداة تشكّل وحدها. قد تخطئ في كلمة: صحّح حركتها هنا ثم اسمع من جديد. الصوت يتوقف عند الفواصل والنقاط.</p></section>
+<section><h2>الصوت</h2><div id="v"></div><p class="note">اضغط على صوت لتسمع نموذجه.</p></section>
+<section class="two"><div><label for="sp">السرعة: <output id="spo"></output></label><input type="range" id="sp" min="0.7" max="1.4" step="0.05" value="0.95"></div>
+<div><label for="pi">الطبقة: <output id="pio"></output></label><input type="range" id="pi" min="-4" max="4" step="0.5" value="0"></div></section>
+<footer>طوّرها أحمد، <a href="https://www.youtube.com/@Ahmed.tatwir">قناة أحمد للتطوير</a>.<br>الأصوات اصطناعية، وليست لأشخاص حقيقيين. أخبر من يسمعها أنها مولّدة بالحاسوب. المحرك: <a href="https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1">tiny-voca-arabic v2.1</a> برخصة Apache-2.0. التشكيل: <a href="https://github.com/mush42/libtashkeel">libtashkeel</a> و<a href="https://huggingface.co/Muhammad7777/arabic-diacritizer-models">arabic-diacritizer</a> برخصة MIT. التشغيل: ONNX Runtime برخصة MIT.</footer>
+</main>
+<script src="qira.js"></script><script src="shakkil.js"></script>
+<script type="module">
+{const C=globalThis.claude,$=i=>document.getElementById(i),V=[[5,'الحكواتي','رجل، للقصص'],[7,'المعلن','رجل، للإشهار'],[1,'المساعد','رجل، هادئ'],[3,'المذيع','رجل، للأخبار'],[0,'المساعدة','امرأة، هادئة'],[4,'الحكواتية','امرأة، للقصص'],[6,'المعلنة','امرأة، للإشهار'],[2,'المذيعة','امرأة، للأخبار']];
+let voice=5,tk=null,ses,ort,meta,data=null,url,busy=false,prev='',dls=null;const au=new Audio(),say=s=>$('st').textContent=s;
+try{const k=+localStorage.getItem('rawi-voice');if(localStorage.getItem('rawi-voice')&&k>=0&&k<8)voice=k}catch{}
+$('v').innerHTML=V.map(([i,n,d])=>`<button data-v="${i}">${n}<small>${d}</small></button>`).join('');
+const mark=()=>document.querySelectorAll('#v button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===voice));mark();
+const play=()=>au.play().catch(()=>say('اضغط «تشغيل» لتسمع.'));
+$('v').onclick=e=>{const b=e.target.closest('button');if(!b)return;voice=+b.dataset.v;mark();try{localStorage.setItem('rawi-voice',voice)}catch{}au.src='namadij/'+voice+'.mp3';data=null;$('dl').hidden=true;$('pl').hidden=false;say('نموذج الصوت');draw();play()};
+const lab=()=>{$('spo').textContent=(+$('sp').value).toFixed(2)+'×';const p=+$('pi').value;$('pio').textContent=p?p<0?'أغلظ '+-p:'أرفع '+p:'عادية'};$('sp').oninput=$('pi').oninput=lab;lab();
+const bare=t=>{const w=t.match(/[\u0621-\u065F\u0670]+/g)||[];return w.length?w.filter(x=>x.length>2&&!/[\u064B-\u0652\u0670]/.test(x)).length/w.length:0};
+// الموجة
+const cv=$('w');function draw(){const W=cv.clientWidth,H=170,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);const n=Math.floor(W/6),p=au.duration?au.currentTime/au.duration:0;
+ for(let i=0;i<n;i++){let a=.05;if(data){const s=Math.floor(i/n*data.length),e=Math.floor((i+1)/n*data.length);let m=0;for(let k=s;k<e;k+=8)m=Math.max(m,Math.abs(data[k]));a=Math.max(.03,m)}else a=.06+.05*Math.abs(Math.sin(i*.7)*Math.sin(i*.13));
+  x.fillStyle=i/n<p?'#e8251a':'#d5dbe0';const h=a*H*.95;x.fillRect(W-(i+1)*6,(H-h)/2,3.5,h)}}
+const obs=new ResizeObserver(draw);obs.observe(cv);let raf;const loop=()=>{draw();raf=requestAnimationFrame(loop)};
+au.onplay=()=>{$('pl').textContent='إيقاف';cancelAnimationFrame(raf);loop()};au.onpause=au.onended=()=>{$('pl').textContent='تشغيل';cancelAnimationFrame(raf);draw()};
+$('pl').onclick=()=>au.paused?play():au.pause();
+// التحميل
+const got={};
+async function get(u,tot,msg){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),c=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;got[u]=n;const s=Object.entries(got).reduce((a,[k,v])=>a+(k.includes('tashkeel')===u.includes('tashkeel')?v:0),0);say(msg+': '+Math.min(99,Math.round(s/tot*100))+'% من '+Math.round(tot/1e6)+' ميغا، مرة واحدة')}const o=new Uint8Array(n);let k=0;for(const x of c){o.set(x,k);k+=x.length}return o}
+(async()=>{try{const[m,w,j,o]=await Promise.all([get('model/model.onnx.bin',36223648,'نحضّر المحرك'),get('lib/ort.wasm',36223648,'نحضّر المحرك'),fetch('model/model.json').then(r=>r.json()),import('./lib/ort.mjs')]);ort=o.default||o;meta=j;ort.env.wasm.numThreads=1;ort.env.wasm.wasmBinary=w.buffer;ses=await ort.InferenceSession.create(m,{executionProviders:['wasm']});$('go').disabled=$('ts').disabled=false;say('جاهز. اضغط «اسمع النص».')}catch(e){console.error(e);say('لم يفتح المحرك. حدّث الصفحة وجرّب مرة أخرى.')}})();
+const mk=()=>tk||=(async()=>{const N=20653160,[a,b]=await Promise.all(['model/tashkeel.onnx.bin','model/tashkeel-kalima.onnx.bin'].map(u=>get(u,N,'نحضّر المشكّل')));const o={executionProviders:['wasm']};return{madd:await ort.InferenceSession.create(a,o),kalima:await ort.InferenceSession.create(b,o)}})().catch(e=>{tk=null;throw e});
+async function tash(){const s=await mk(),v=$('t').value;say('نشكّل النص...');const o=await Shakkil(ort,s,v);if($('t').value!==v)return;if(o!==v){prev=v;$('t').value=o;$('un').hidden=false;$('t').dispatchEvent(new Event('input',{bubbles:true}))}}
+$('ts').onclick=async()=>{if(busy||!ses||!$('t').value.trim())return;busy=true;$('go').disabled=$('ts').disabled=true;try{await tash();say('تم التشكيل. راجعه ثم اسمع.')}catch(e){console.error(e);say('لم يتم التشكيل. جرّب مرة أخرى.')}busy=false;$('go').disabled=$('ts').disabled=false};
+$('go').onclick=async()=>{if(busy||!ses)return;let t=$('t').value.trim();if(!/[\u0621-\u064A0-9]/.test(t))return say('اكتب نصًا عربيًا أولًا.');busy=true;$('go').disabled=$('ts').disabled=true;au.pause();
+ try{if(bare(t)>.15){await tash();t=$('t').value.trim()}say('نقرأ النص...');await new Promise(r=>setTimeout(r,30));const s=performance.now();data=await Qira.speak(ort,ses,meta,t,{voice,speed:+$('sp').value,pitch:+$('pi').value,onpart:p=>say('نقرأ النص: '+Math.round(p*100)+'%')});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([Qira.wav(data,meta.sample_rate)],{type:'audio/wav'}));au.src=url;$('pl').hidden=false;$('dl').hidden=!dls&&!!C;say('صوت مدته '+(data.length/meta.sample_rate).toFixed(1)+' ثانية');draw();play()}
+ catch(e){console.error(e);say(e.message==='long'?'جملة طويلة جدًا. قسّمها بنقطة أو فاصلة.':'لم نستطع قراءة هذا النص.')}busy=false;$('go').disabled=$('ts').disabled=false};
+C?.use?.('downloads').then(d=>{dls=d;if(d&&data)$('dl').hidden=false}).catch(()=>{});
+$('dl').onclick=async()=>{if(!data)return;if(!dls){const a=document.createElement('a');a.href=url;a.download='rawi.wav';a.click();return}try{await dls.save({filename:'rawi.wav',data:new Blob([Qira.wav(data,meta.sample_rate)],{type:'audio/wav'})});say('حُفظ الصوت.')}catch{say('لم يُحفظ الصوت.')}};
+$('un').onclick=()=>{$('t').value=prev;$('un').hidden=true};draw()}
+</script>
+<script type="module">const h=self.claude?.hot;let n=0;const t=document.getElementById('t');t.addEventListener('input',()=>{n=1;h?.snapshot(()=>({t:t.value}))});h?.ready?.(d=>{if(d?.t&&!n){t.value=d.t;t.dispatchEvent(new Event('input'))}})</script>
+</body></html>
