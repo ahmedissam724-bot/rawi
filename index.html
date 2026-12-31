@@ -38,7 +38,7 @@ footer{border-top:1px solid var(--soft);padding-top:14px;font-size:14px;color:va
 <div><label for="pi">الطبقة: <output id="pio"></output></label><input type="range" id="pi" min="-4" max="4" step="0.5" value="0"></div></section>
 <footer>طوّرها أحمد، <a href="https://www.youtube.com/@Ahmed.tatwir">قناة أحمد للتطوير</a>.<br>الأصوات اصطناعية، وليست لأشخاص حقيقيين. أخبر من يسمعها أنها مولّدة بالحاسوب. المحرك: <a href="https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1">tiny-voca-arabic v2.1</a> برخصة Apache-2.0. التشكيل: <a href="https://github.com/mush42/libtashkeel">libtashkeel</a> و<a href="https://huggingface.co/Muhammad7777/arabic-diacritizer-models">arabic-diacritizer</a> برخصة MIT. التشغيل: ONNX Runtime برخصة MIT.</footer>
 </main>
-<script src="qira.js"></script><script src="shakkil.js"></script>
+<script src="qira.js?v=2"></script><script src="shakkil.js"></script>
 <script type="module">
 {const C=globalThis.claude,$=i=>document.getElementById(i),V=[[5,'الحكواتي','رجل، للقصص'],[7,'المعلن','رجل، للإشهار'],[1,'المساعد','رجل، هادئ'],[3,'المذيع','رجل، للأخبار'],[0,'المساعدة','امرأة، هادئة'],[4,'الحكواتية','امرأة، للقصص'],[6,'المعلنة','امرأة، للإشهار'],[2,'المذيعة','امرأة، للأخبار']];
 let voice=5,tk=null,ses,ort,meta,data=null,url,busy=false,prev='',dls=null,halt=false;const au=new Audio(),nm=new Audio(),say=s=>{if($('st').textContent!==s)$('st').textContent=s},LIM=3000,len=()=>$('t').value.replace(/[\u064B-\u0652\u0670]/g,'').length;

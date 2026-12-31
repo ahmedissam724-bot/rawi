@@ -6,6 +6,7 @@ const CONS={'ء':'ʔ','أ':'ʔ','إ':'ʔ','ؤ':'ʔ','ئ':'ʔ','ب':'b','ت':'t',
 const SUN=new Set('تثدذرزسشصضطظلن'),EMPH=new Set(['sˤ','dˤ','tˤ','ðˤ','q','lˤ']),BACK=new Set(['x','ɣ','r']);
 const VOW=new Set(['a','i','u','aː','iː','uː','ɑ','ɑː']),LONG=new Set(['aː','iː','uː','ɑː']);
 const LEX={'هذا':'haːðaː','هذه':'haːðihi','هذان':'haːðaːni','هذين':'haːðajni','هؤلاء':'haːʔulaːʔi','ذلك':'ðaːlika','ذلكم':'ðaːlikum','تلك':'tilka','لكن':'laːkin','لكنه':'laːkinnahu','لكنها':'laːkinnahaː','لكنني':'laːkinnaniː','لكني':'laːkinniː','أولئك':'ʔulaːʔika','هكذا':'haːkaðaː','الله':'ʔallˤaːh','والله':'wallˤaːhi','بالله':'billaːhi','لله':'lillaːhi','الرحمن':'ʔarraħmaːn','إله':'ʔilaːh','طه':'tˤaːhaː','داود':'daːwuːd','عمرو':'ʕamr','مئة':'miʔa','مائة':'miʔa'};
+const MAWSUL={'الذي':'ʔallaðiː','التي':'ʔallatiː','الذين':'ʔallaðiːna'};
 // لفظ الجلالة ونحوه: حركة الآخر كما كتبها المستخدم، وساكن عند الوقف
 const JALALA={'الله':'','والله':'i','بالله':'i','فالله':'u','تالله':'i','لله':'i','ولله':'i','الرحمن':'','إله':''};
 LEX['فالله']='fallˤaːhu';LEX['تالله']='tallaːhi';LEX['ولله']='walillaːhi';
@@ -14,17 +15,20 @@ function letters(w){const o=[];for(const ch of w)if(MARKS.has(ch)&&o.length)o[o.
 function wordPhones(word,first,last_){
  const bare=strip(word);
  if(LEX[bare]){let q=LEX[bare].match(/dʒ|sˤ|dˤ|tˤ|ðˤ|lˤ|[a-zʔʕħθðʃɣχ]ː?/g);const al=bare.startsWith('ال');if(al&&!first)q=q.slice(2);if(bare in JALALA){const e=letters(word).at(-1)[1],s=pick(e,SHORT),t=pick(e,TAN),d=JALALA[bare];if(d)q=q.slice(0,-1);if(last_)return[q.map(x=>[x,false]),al];const h=t?TAN[t]:s?SHORT[s]:d;if(h)q=[...q,h];if(t)q=[...q,'n'];return[q.map((x,i)=>[x,i===q.length-1&&!!h]),al]}const opt=!last_&&'aiu'.includes(LEX[bare].slice(-1))&&q.length>1;return[q.map((s,i)=>[s,opt&&i===q.length-1]),al]}
+ // الذي، التي، الذين ومعها و/ف/ب/ك
+ {const pre='وفبك'.includes(bare[0])&&MAWSUL[bare.slice(1)]?bare[0]:'',k=pre?bare.slice(1):bare;if(MAWSUL[k]){let q=MAWSUL[k].match(/[a-zʔð]ː?/g);if(last_&&k==='الذين')q=q.slice(0,-1);if(pre)q=[CONS[pre],pre==='ب'?'i':'a',...q.slice(2)];else if(!first)q=q.slice(2);return[q.map(x=>[x,false]),!pre]}}
  const L=letters(word),out=[];if(!L.length)return[[],false];let wasl=false,i=0,artl=false;const pro=[],P=(p,o=false)=>out.push([p,o]);
  if(L.length>2&&'وفبك'.includes(L[0][0])&&L[1][0]==='ا'&&L[2][0]==='ل'){pro.push(L[0]);i=1}
  if(i===0&&L.length>2&&L[0][0]==='ل'&&L[1][0]==='ل'&&!L[0][1].has(SU)){P('l');P('i');i=1;artl=true}
  for(const[c,m]of pro){P(CONS[c]);P(SHORT[pick(m,SHORT)]||(c!=='ب'?'a':'i'))}
- if(!artl&&i<L.length-1&&'اٱ'.includes(L[i][0])&&L[i+1][0]==='ل'){
+ if(!artl&&i<L.length-1&&'اٱ'.includes(L[i][0])&&L[i+1][0]==='ل'&&!L[i][1].has(KA)&&!L[i][1].has(DA)){
   const nx=i+2<L.length?L[i+2][0]:'';if(!pro.length){wasl=true;if(first){P('ʔ');P('a')}}
   i++;if(SUN.has(nx)){i++;if(L[i][0]!=='ل')L[i][1].add(SH)}else{P('l');i++}
  }else if(artl){const nx=L.length>2?L[2][0]:'';if(SUN.has(nx)&&nx!=='ل'){i=2;L[2][1].add(SH)}else{P('l');i=2}
  }else if(i===0&&'اٱ'.includes(L[0][0])){wasl=true;if(first){P('ʔ');P(SHORT[pick(L[0][1],SHORT)]||'i')}i=1}
  const n=L.length;
  while(i<n){let[c,m]=L[i];const last=i===n-1,nx=i+1<n?L[i+1]:null,pv=out.length?out[out.length-1][0]:'';const set=p=>{out[out.length-1]=[p,false]};
+  if('اٱ'.includes(c)&&i===1&&!pro.length&&'وفبك'.includes(L[0][0])&&i+2<n&&(L[2][1].has(SU)||(L[2][0]==='ت'&&L[2][1].has(SH)))){i++;continue}
   if(c==='ا'){if(pv==='a'||pv==='ɑ')set('aː');else if(last&&n>1&&L[i-1]&&L[i-1][0]==='و');else if(i&&L[i-1][1].has(FT));else P('aː');i++;continue}
   if(c==='آ'){P('ʔ');P('aː');i++;continue}
   if(c==='ى'){if(pv==='a'||pv==='ɑ')set('aː');else if(pv==='i')set('iː');else P('aː');i++;continue}
