@@ -9,7 +9,7 @@ const LEX={'هذا':'haːðaː','هذه':'haːðihi','هذان':'haːðaːni','�
 const MAWSUL={'الذي':'ʔallaðiː','التي':'ʔallatiː','الذين':'ʔallaðiːna'};
 // لفظ الجلالة ونحوه: حركة الآخر كما كتبها المستخدم، وساكن عند الوقف
 const JALALA={'الله':'','والله':'i','بالله':'i','فالله':'u','تالله':'i','لله':'i','ولله':'i','الرحمن':'','إله':''};
-LEX['فالله']='fallˤaːhu';LEX['تالله']='tallaːhi';LEX['ولله']='walillaːhi';
+LEX['فالله']='fallˤaːhu';LEX['تالله']='tallaːhi';LEX['ولله']='walillaːhi';LEX['فلله']='falillaːhi';JALALA['فلله']='i';LEX['اللهم']='ʔallˤaːhumma';
 const strip=s=>[...s].filter(c=>!MARKS.has(c)).join(''),pick=(m,o)=>[...m].find(x=>o[x]);
 function letters(w){const o=[];for(const ch of w)if(MARKS.has(ch)&&o.length)o[o.length-1][1].add(ch);else if((ch>='ء'&&ch<='ي')||ch==='ٱ')o.push([ch,new Set]);return o}
 function wordPhones(word,first,last_){
@@ -71,7 +71,15 @@ const SC=[[1e9,'مِلْيَارْ','مِلْيَارَانْ','مِلْيَار
 const u1000=n=>{const p=[],h=Math.floor(n/100),r=n%100;if(h)p.push(HU[h]);if(r)p.push(r<10?ON[r]:r<20?TE[r-10]:r%10?ON[r%10]+AND+TN[Math.floor(r/10)]:TN[r/10]);return p.join(AND)};
 function num(n){if(!n)return ON[0];if(n>=1e12)return[...String(n)].map(d=>ON[+d]).join(' ');const p=[];for(const[v,a,b,c]of SC){const k=Math.floor(n/v);n%=v;if(k)p.push(k===1?a:k===2?b:u1000(k)+' '+(k<=10?c:a))}if(n)p.push(u1000(n));return p.join(AND)}
 const each=s=>[...s].map(d=>ON[+d]).join(' '),whole=s=>(s.length>1&&s[0]==='0')||s.length>12?each(s):num(+s),frac=s=>s[0]==='0'||s.length>3?each(s):num(+s);
-const numbers=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(^|\s)[-−](?=\d)/g,'$1نَاقِصْ ').replace(/(\d{1,3}(?:[,٬]\d{3})+|\d+)(?:[.٫](\d+))?(\s*[%٪])?/g,(_,w,f,p)=>' '+whole(w.replace(/[,٬]/g,''))+(f?' فَاصِلَةْ '+frac(f):'')+(p?' فِي الْمِئَةْ':'')+' ').replace(/[ \t]+/g,' ').trim();
+const MO=['يَنَايِرْ','فِبْرَايِرْ','مَارِسْ','أَبْرِيلْ','مَايُو','يُونْيُو','يُولْيُو','أَغُسْطُسْ','سِبْتَمْبَرْ','أُكْتُوبَرْ','نُوفَمْبَرْ','دِيسَمْبَرْ'],CUR={'$':'دُولَارْ','€':'يُورُو'};
+const numbers=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+ // التاريخ: يوم/شهر/سنة
+ .replace(/(^|[^\d\/])(\d{1,2})\/(\d{1,2})\/(\d{4})(?![\d\/])/g,(a,b,d,m,y)=>+d>0&&+d<32&&MO[m-1]?b+num(+d)+' '+MO[m-1]+' '+num(+y):a)
+ // 1.500.000: نقطتان فأكثر تعني آلافا. أما 1.500 وحدها فتبقى كسرا
+ .replace(/(^|[^\d.])(\d{1,3}(?:\.\d{3}){2,})(?![\d.]*\d)/g,(_,b,n)=>b+n.replace(/\./g,''))
+ .replace(/([$€])\s*(\d[\d.,٬٫]*\d|\d)/g,(_,c,n)=>n+' '+CUR[c]+' ').replace(/(\d)\s*([$€])/g,(_,n,c)=>n+' '+CUR[c]+' ')
+ .replace(/\+\s*(?=\d)/g,' زَائِدْ ')
+ .replace(/(^|[\s(\[:،,؛«"])(وَ?)?[-−](?=\d)/g,(_,b,w)=>b+(w?'وَ':'')+'نَاقِصْ ').replace(/(\d{1,3}(?:[,٬]\d{3})+|\d+)(?:[.٫](\d+))?(\s*[%٪])?/g,(_,w,f,p)=>' '+whole(w.replace(/[,٬]/g,''))+(f?' فَاصِلَةْ '+frac(f):'')+(p?' فِي الْمِئَةْ':'')+' ').replace(/[ \t]+/g,' ').trim();
 // نص طويل: جملة جملة
 // الجملة الطويلة تُقسم عند الفواصل، ثم بين الكلمات: أقل ذاكرة، ولا يتجاوز النص حد المحرك
 const FOREIGN={'پ':'ب','ڤ':'ف','ڨ':'ق','گ':'ك','چ':'ج','ژ':'ج','ک':'ك','ی':'ي'},MAXL=200,blen=s=>strip(s).length;

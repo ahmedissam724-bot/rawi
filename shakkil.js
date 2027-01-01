@@ -20,7 +20,9 @@ async function part(ort,s,text){
   if(!own[i])return x;return key(own[i])==='ّ'?'ّ'+x.replace(/[ّْ]/g,''):own[i]});
  for(let i=0;i<n;i++){if(own[i])continue;
   if(d[i]===''&&cs[i+1]==='ا'&&isL(cs[i])&&cs[i]!=='ا'&&isL(cs[i-1]||' ')===false)d[i]='َ';
-  if(cs[i]==='ل'&&d[i]==='ْ'&&cs[i-1]==='ا'&&(d[i+1]||'').includes('ّ'))d[i]=''}
+  if(cs[i]==='ل'&&d[i]==='ْ'&&cs[i-1]==='ا'&&(d[i+1]||'').includes('ّ'))d[i]='';
+  // لا سكون قبل حرف مشدد في كلمة واحدة
+  if(d[i]==='ْ'&&isL(cs[i])&&!'اويل'.includes(cs[i])&&isL(cs[i+1]||' ')&&(d[i+1]||'').includes('ّ'))d[i]='َ'}
  // لفظ الجلالة: لام أولى بلا حركة، وثانية مشددة مفتوحة، وحركة الهاء كما هي
  for(let i=0;i+3<n;i++)if(cs[i]==='ا'&&cs[i+1]==='ل'&&cs[i+2]==='ل'&&cs[i+3]==='ه'&&(!isL(cs[i+4]||' ')||(cs[i+4]==='م'&&!isL(cs[i+5]||' ')))&&(!isL(cs[i-1]||' ')||('وفبتك'.includes(cs[i-1])&&!isL(cs[i-2]||' ')))){if(!own[i])d[i]='';if(!own[i+1])d[i+1]='';if(!own[i+2])d[i+2]='َّ'}
  return cs.map((c,i)=>c+d[i]).join('')}
